@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Videos - Swatsons.us</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg,#0a0a0a 0%,#1a1a1a 100%); color:#fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial; }
+        .container { padding: 40px 20px; max-width: 1000px; margin: 0 auto; }
+        .upload-card { background: rgba(255,255,255,0.03); border: 2px dashed rgba(0,255,65,0.3); border-radius: 12px; padding: 30px; text-align:center; }
+        #videoInput { display:none; }
+        .upload-btn { background: linear-gradient(45deg,#00ff41,#00d4ff); border:none; color:#071; padding:12px 24px; border-radius:8px; }
+        .preview-grid { margin-top: 30px; display:grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
+        .preview-card { background: rgba(255,255,255,0.03); padding:10px; border-radius:10px; }
+        .preview-card video { width:100%; height:auto; border-radius:8px; display:block; }
+        .back-link { display:inline-block; margin-bottom:20px; color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,0.06); padding:8px 12px; border-radius:8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="video.html" class="back-link"><i class="bi bi-grid-3x3-gap-fill"></i> Back to Gallery</a>
+
+        <div class="upload-card">
+            <i class="bi bi-cloud-arrow-up" style="font-size:3rem;color:#00ff41;margin-bottom:10px;"></i>
+            <h3 style="color:#00ff41;">Upload Videos</h3>
+            <p style="color:#bbb;">Select videos from your device to preview before adding to the gallery.</p>
+
+            <input type="file" id="videoInput" accept="video/*" multiple>
+            <div style="margin-top:16px;">
+                <button class="upload-btn" id="chooseBtn"><i class="bi bi-plus-circle"></i> Choose Videos</button>
+                <button class="upload-btn" id="clearBtn" style="margin-left:10px;background:rgba(255,100,100,0.9);">Clear Previews</button>
+            </div>
+
+            <div class="preview-grid" id="previewGrid">
+                <div style="text-align:center;color:#888;padding:40px 0;" id="previewEmpty">
+                    <i class="bi bi-film" style="font-size:3rem;color:rgba(0,255,65,0.12)"></i>
+                    <div>No previews yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('videoInput');
+        const chooseBtn = document.getElementById('chooseBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const previewGrid = document.getElementById('previewGrid');
+        const previewEmpty = document.getElementById('previewEmpty');
+
+        let previews = [];
+
+        chooseBtn.addEventListener('click', () => input.click());
+
+        input.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                if (file.type.startsWith('video/')) {
+                    const vid = {
+                        id: Date.now() + Math.random(),
+                        name: file.name,
+                        size: file.size,
+                        url: URL.createObjectURL(file)
+                    };
+                    previews.push(vid);
+                }
+            });
+            renderPreviews();
+            input.value = '';
+        });
+
+        clearBtn.addEventListener('click', () => {
+            // Revoke created object URLs
+            previews.forEach(p => URL.revokeObjectURL(p.url));
+            previews = [];
+            renderPreviews();
+        });
+
+        function renderPreviews() {
+            if (previews.length === 0) {
+                previewGrid.innerHTML = '';
+                previewGrid.appendChild(previewEmpty);
+                return;
+            }
+
+            previewGrid.innerHTML = previews.map(p => `
+                <div class="preview-card">
+                    <video controls>
+                        <source src="${p.url}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div style="padding:8px 0;color:#ddd;font-size:0.9rem;">${p.name}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

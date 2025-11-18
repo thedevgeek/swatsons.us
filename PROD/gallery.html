@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Image Gallery — Swatsons.us</title>
+  <meta name="description" content="Art gallery of images in the images/ folder">
+  <style>
+    :root{--bg:#0a0a0a;--card:#0f0f0f;--accent:#00ff41;--muted:#9aa0a6}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#111);color:#fff;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:1200px;margin:32px auto;padding:0 20px}
+    h1{letter-spacing:0.12rem;color:var(--accent);font-size:clamp(1.25rem,2.4vw,2rem);margin-bottom:8px}
+    p.lead{color:var(--muted);margin-top:0;margin-bottom:20px}
+
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+    .item{background:rgba(255,255,255,0.02);border:1px solid rgba(0,255,65,0.06);border-radius:10px;overflow:hidden;cursor:pointer;position:relative}
+    .item img{width:100%;height:200px;object-fit:cover;display:block;transition:transform .35s ease,filter .35s ease}
+    .item:hover img{transform:scale(1.04);filter:brightness(.95)}
+    .caption{padding:8px 10px;color:var(--muted);font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(2,2,2,0.86);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:opacity .2s ease,visibility .2s}
+    .modal.open{visibility:visible;opacity:1}
+    .modal-content{max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:8px;align-items:center}
+    .modal img{max-width:100%;max-height:82vh;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+    .modal .meta{color:var(--muted);font-size:0.95rem;text-align:center}
+
+    .controls{position:fixed;inset:0;pointer-events:none}
+    .ctrl-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.3);border:0;color:#fff;padding:12px;border-radius:50%;cursor:pointer;pointer-events:auto}
+    .ctrl-btn:hover{background:rgba(0,0,0,0.5)}
+    .prev{left:16px}
+    .next{right:16px}
+    .close{position:fixed;right:18px;top:18px;background:rgba(0,0,0,0.3);padding:8px 10px;border-radius:8px}
+
+    @media (max-width:600px){.item img{height:140px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Image Gallery</h1>
+    <p class="lead">Browse the images stored in the <code>images/</code> folder. Click any image to view full-size.</p>
+
+    <div class="gallery" id="gallery">
+      <!-- images inserted here -->
+      <figure class="item" data-index="0"><img src="images/DAVINCI_1716701703250.jpg" alt="DAVINCI_1716701703250"><figcaption class="caption">DAVINCI_1716701703250.jpg</figcaption></figure>
+      <figure class="item" data-index="1"><img src="images/DAVINCI_1716776149609.jpg" alt="DAVINCI_1716776149609"><figcaption class="caption">DAVINCI_1716776149609.jpg</figcaption></figure>
+      <figure class="item" data-index="2"><img src="images/DAVINCI_1716776157161.jpg" alt="DAVINCI_1716776157161"><figcaption class="caption">DAVINCI_1716776157161.jpg</figcaption></figure>
+      <figure class="item" data-index="3"><img src="images/DAVINCI_1716776163938.jpg" alt="DAVINCI_1716776163938"><figcaption class="caption">DAVINCI_1716776163938.jpg</figcaption></figure>
+      <figure class="item" data-index="4"><img src="images/DAVINCI_1716776170456.jpg" alt="DAVINCI_1716776170456"><figcaption class="caption">DAVINCI_1716776170456.jpg</figcaption></figure>
+      <figure class="item" data-index="5"><img src="images/DAVINCI_1716782057904.jpg" alt="DAVINCI_1716782057904"><figcaption class="caption">DAVINCI_1716782057904.jpg</figcaption></figure>
+      <figure class="item" data-index="6"><img src="images/DAVINCI_1716782066494.jpg" alt="DAVINCI_1716782066494"><figcaption class="caption">DAVINCI_1716782066494.jpg</figcaption></figure>
+      <figure class="item" data-index="7"><img src="images/DAVINCI_1716782082291.jpg" alt="DAVINCI_1716782082291"><figcaption class="caption">DAVINCI_1716782082291.jpg</figcaption></figure>
+      <figure class="item" data-index="8"><img src="images/DAVINCI_1716782160527.jpg" alt="DAVINCI_1716782160527"><figcaption class="caption">DAVINCI_1716782160527.jpg</figcaption></figure>
+      <figure class="item" data-index="9"><img src="images/DAVINCI_1716782167376.jpg" alt="DAVINCI_1716782167376"><figcaption class="caption">DAVINCI_1716782167376.jpg</figcaption></figure>
+      <figure class="item" data-index="10"><img src="images/DAVINCI_1716782174166.jpg" alt="DAVINCI_1716782174166"><figcaption class="caption">DAVINCI_1716782174166.jpg</figcaption></figure>
+      <figure class="item" data-index="11"><img src="images/DAVINCI_1716782181399.jpg" alt="DAVINCI_1716782181399"><figcaption class="caption">DAVINCI_1716782181399.jpg</figcaption></figure>
+      <figure class="item" data-index="12"><img src="images/DAVINCI_1716782229814.jpg" alt="DAVINCI_1716782229814"><figcaption class="caption">DAVINCI_1716782229814.jpg</figcaption></figure>
+      <figure class="item" data-index="13"><img src="images/DAVINCI_1716782237576.jpg" alt="DAVINCI_1716782237576"><figcaption class="caption">DAVINCI_1716782237576.jpg</figcaption></figure>
+      <figure class="item" data-index="14"><img src="images/DAVINCI_1716782245799.jpg" alt="DAVINCI_1716782245799"><figcaption class="caption">DAVINCI_1716782245799.jpg</figcaption></figure>
+      <figure class="item" data-index="15"><img src="images/DAVINCI_1716782258237.jpg" alt="DAVINCI_1716782258237"><figcaption class="caption">DAVINCI_1716782258237.jpg</figcaption></figure>
+      <figure class="item" data-index="16"><img src="images/DAVINCI_1716827682428.jpg" alt="DAVINCI_1716827682428"><figcaption class="caption">DAVINCI_1716827682428.jpg</figcaption></figure>
+      <figure class="item" data-index="17"><img src="images/DAVINCI_1716827702151.jpg" alt="DAVINCI_1716827702151"><figcaption class="caption">DAVINCI_1716827702151.jpg</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- Modal viewer -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <img id="modalImg" src="" alt="">
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn prev" id="prevBtn" aria-label="Previous">❮</button>
+      <button class="ctrl-btn next" id="nextBtn" aria-label="Next">❯</button>
+    </div>
+    <button class="close" id="closeBtn" aria-label="Close">Close ✕</button>
+  </div>
+
+  <script>
+    (function(){
+      const items = Array.from(document.querySelectorAll('.gallery .item'));
+      const modal = document.getElementById('modal');
+      const modalImg = document.getElementById('modalImg');
+      const meta = document.getElementById('meta');
+      const closeBtn = document.getElementById('closeBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      let current = 0;
+
+      function open(index){
+        const it = items[index];
+        if(!it) return;
+        const img = it.querySelector('img');
+        modalImg.src = img.src;
+        modalImg.alt = img.alt || '';
+        meta.textContent = it.querySelector('.caption').textContent;
+        current = index;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden','false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close(){
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden','true');
+        document.body.style.overflow = '';
+      }
+
+      function showNext(){ open((current + 1) % items.length); }
+      function showPrev(){ open((current - 1 + items.length) % items.length); }
+
+      items.forEach((it, idx)=>{
+        it.addEventListener('click', ()=> open(idx));
+      });
+
+      closeBtn.addEventListener('click', close);
+      nextBtn.addEventListener('click', showNext);
+      prevBtn.addEventListener('click', showPrev);
+
+      // close when clicking overlay (but not when clicking content)
+      modal.addEventListener('click', (e)=>{ if(e.target === modal) close(); });
+
+      // keyboard
+      document.addEventListener('keydown', (e)=>{
+        if(modal.classList.contains('open')){
+          if(e.key === 'Escape') close();
+          if(e.key === 'ArrowRight') showNext();
+          if(e.key === 'ArrowLeft') showPrev();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

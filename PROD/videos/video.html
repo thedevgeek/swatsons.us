@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Experience - Swatsons.us</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- AOS Animation Library -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-dark: #0a0a0a;
+            --secondary-dark: #1a1a1a;
+            --accent-green: #00ff41;
+            --accent-cyan: #00d4ff;
+            --text-muted: #888;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: float 20s infinite;
+            opacity: 0.1;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-100px) translateX(50px); }
+            50% { transform: translateY(-200px) translateX(-50px); }
+            75% { transform: translateY(-100px) translateX(100px); }
+        }
+        
+        /* Main content container */
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header styles */
+        .header-section {
+            padding: 60px 0 40px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(0,255,65,0.1) 0%, transparent 100%);
+            border-bottom: 2px solid rgba(0,255,65,0.2);
+        }
+        
+        .main-title {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: 0.5rem;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, var(--accent-green), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(0,255,65,0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(0,255,65,0.8)); }
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        
+        /* Back button */
+        .back-button-container {
+            padding: 20px 0;
+            text-align: center;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid rgba(0,255,65,0.1);
+        }
+        
+        .back-button {
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 24px;
+            border: 1px solid rgba(0,255,65,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .back-button:hover {
+            background: rgba(0,255,65,0.1);
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,65,0.3);
+            color: #fff;
+        }
+        
+        @media (hover: none) {
+            .back-button:active {
+                transform: scale(0.98);
+                border-color: var(--accent-green);
+                background: rgba(0,255,65,0.1);
+            }
+        }
+        
+        /* Video upload section */
+        .upload-section {
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .upload-card {
+            background: rgba(255,255,255,0.03);
+            border: 2px dashed rgba(0,255,65,0.3);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .upload-card:hover {
+            border-color: var(--accent-green);
+            background: rgba(0,255,65,0.05);
+        }
+        
+        .upload-card i {
+            font-size: 4rem;
+            color: var(--accent-green);
+            margin-bottom: 20px;
+        }
+        
+        .upload-card h3 {
+            color: var(--accent-green);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .upload-card p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+        
+        #videoInput {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(45deg, var(--accent-green), var(--accent-cyan));
+            border: none;
+            color: var(--primary-dark);
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,255,65,0.4);
+        }
+        
+        /* Video gallery section */
+        .video-section {
+            padding: 40px 20px 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .section-header h2 {
+            color: var(--accent-green);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .video-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(0,255,65,0.2);
+            border-radius: 15px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .video-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,65,0.05), transparent);
+            transition: left 0.5s;
+            pointer-events: none;
+        }
+        
+        .video-card:hover::before {
+            left: 100%;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-green);
+            box-shadow: 0 10px 30px rgba(0,255,65,0.2);
+        }
+        
+        .video-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .video-wrapper video {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+        
+        .video-info {
+            padding: 15px 5px;
+        }
+        
+        .video-title {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .video-meta {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .video-meta i {
+            color: var(--accent-green);
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255,0,0,0.8);
+            border: none;
+            color: #fff;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255,0,0,1);
+            transform: scale(1.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 5rem;
+            color: rgba(0,255,65,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        /* Footer styles */
+        .footer-section {
+            padding: 30px 0;
+            text-align: center;
+            border-top: 2px solid rgba(0,255,65,0.2);
+            margin-top: 60px;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,255,65,0.05) 100%);
+        }
+        
+        .footer-section p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 0.2rem;
+        }
+        
+        .footer-section .powered-by {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2rem;
+                letter-spacing: 0.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                padding: 0 20px;
+            }
+            
+            .header-section {
+                padding: 40px 0 30px;
+            }
+            
+            .upload-card {
+                padding: 30px 20px;
+            }
+            
+            .upload-card i {
+                font-size: 3rem;
+            }
+            
+            .upload-card h3 {
+                font-size: 1.5rem;
+            }
+            
+            .section-header h2 {
+                font-size: 2rem;
+            }
+            
+            .video-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .footer-section p {
+                font-size: 0.8rem;
+                letter-spacing: 0.1rem;
+                padding: 0 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 1.5rem;
+                letter-spacing: 0.15rem;
+            }
+            
+            .upload-card {
+                padding: 25px 15px;
+            }
+            
+            .upload-btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="content-wrapper">
+        <!-- Header Section -->
+        <header class="header-section" data-aos="fade-down">
+            <div class="container">
+                <h1 class="main-title">VIDEO EXPERIENCE</h1>
+                <p class="subtitle">Your Personal Video Gallery</p>
+            </div>
+        </header>
+        
+        <!-- Back Button -->
+        <div class="back-button-container" data-aos="fade-down" data-aos-delay="100">
+            <a href="../index.html" class="back-button">
+                <i class="bi bi-house"></i> Back to Home
+            </a>
+        </div>
+        
+        <!-- Upload Section -->
+        <section class="upload-section" data-aos="fade-up" data-aos-delay="200">
+            <div class="upload-card">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <h3>Add Your Videos</h3>
+                <p>Upload videos from your device to create your personal collection</p>
+                <input type="file" id="videoInput" accept="video/*" multiple>
+                <button class="upload-btn" onclick="document.getElementById('videoInput').click()">
+                    <i class="bi bi-plus-circle"></i> Choose Videos
+                </button>
+            </div>
+        </section>
+        
+        <!-- Video Gallery Section -->
+        <section class="video-section">
+            <div class="section-header" data-aos="fade-up">
+                <h2>Video Gallery</h2>
+                <p id="videoCount">No videos uploaded yet</p>
+            </div>
+            
+            <div class="video-grid" id="videoGrid">
+                <div class="empty-state">
+                    <i class="bi bi-film"></i>
+                    <h3>No Videos Yet</h3>
+                    <p>Upload your first video to get started</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer Section -->
+        <footer class="footer-section">
+            <div class="container">
+                <p>POWERED BY <span class="powered-by">SteveTheDevGeek</span></p>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    
+    <script>
+        // Initialize AOS animations
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+        
+        // Create animated background particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 25;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 4 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 20 + 15) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+        
+    // Video management
+        
+        // Load videos from memory on page load
+        function loadVideos() {
+            updateVideoGrid();
+        }
+        
+        // Video management
+        let videos = [];
+
+        // Handle video file selection
+        document.getElementById('videoInput').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+
+            files.forEach(file => {
+                if (file.type.startsWith('video/')) {
+                    const videoData = {
+                        id: Date.now() + Math.random(),
+                        name: file.name,
+                        size: formatFileSize(file.size),
+                        url: URL.createObjectURL(file),
+                        uploadDate: new Date().toLocaleDateString()
+                    };
+
+                    videos.push(videoData);
+                }
+            });
+
+            updateVideoGrid();
+            e.target.value = '';
+        });
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        // Update video grid display
+        function updateVideoGrid() {
+            const grid = document.getElementById('videoGrid');
+            const count = document.getElementById('videoCount');
+            
+            if (videos.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-film"></i>
+                        <h3>No Videos Yet</h3>
+                        <p>Upload your first video to get started</p>
+                    </div>
+                `;
+                count.textContent = 'No videos uploaded yet';
+            } else {
+                count.textContent = `${videos.length} video${videos.length !== 1 ? 's' : ''} in gallery`;
+                grid.innerHTML = videos.map(video => `
+                    <div class="video-card" data-aos="fade-up">
+                        <button class="delete-btn" onclick="deleteVideo('${video.id}')">
+                            <i class="bi bi-x"></i>
+                        </button>
+                        <div class="video-wrapper">
+                            <video controls>
+                                <source src="${video.url}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">${video.name}</div>
+                            <div class="video-meta">
+                                <span><i class="bi bi-calendar"></i> ${video.uploadDate}</span>
+                                <span><i class="bi bi-hdd"></i> ${video.size}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Reinitialize AOS for new elements
+            AOS.refresh();
+        }
+        
+        // Delete video
+        function deleteVideo(id) {
+            videos = videos.filter(v => v.id != id);
+            updateVideoGrid();
+        }
+        
+        // Initialize
+        loadVideos();
+    </script>
+</body>
+</html>

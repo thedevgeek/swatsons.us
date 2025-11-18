@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food & Drink Tracker - DynamoDB Edition</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            padding: 30px;
+            max-width: 1200px;
+        }
+        
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .dynamodb-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: inline-block;
+            font-weight: 600;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .status-connected {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+        
+        .status-disconnected {
+            background: linear-gradient(135deg, #f44336, #da190b);
+            color: white;
+        }
+        
+        .status-loading {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+        }
+        
+        .stats-row {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 25px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #FF6B35;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .config-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            color: white;
+        }
+        
+        .config-section h4 {
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .config-section .form-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+        
+        .dynamodb-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #FFD700;
+        }
+        
+        .entry-form {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #FF6B35;
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+        
+        .btn-outline-primary {
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+        }
+        
+        .btn-outline-primary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+            color: white;
+        }
+        
+        .btn-outline-success {
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+        }
+        
+        .btn-outline-success:hover {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: #4CAF50;
+            color: white;
+        }
+        
+        .entries-section {
+            background: linear-gradient(135d, #d9a7c7 0%, #fffcdc 100%);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .entry-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #FF6B35;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .entry-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .entry-card.synced::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 50px;
+            background: #4CAF50;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .entry-card.pending::after {
+            content: '⏳';
+            position: absolute;
+            top: 10px;
+            right: 50px;
+            background: #ff9800;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .entry-type {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .entry-time {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .entry-reason {
+            background: rgba(255, 107, 53, 0.1);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #495057;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        .delete-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa726 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: white;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .delete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .no-entries {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 50px 20px;
+        }
+        
+        .filter-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF6B35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .performance-stats {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .performance-stat {
+            display: inline-block;
+            margin-right: 20px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .notification-enter {
+            animation: slideInRight 0.3s ease;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .header-section h1 {
+                font-size: 2rem;
+            }
+            
+            .stat-number {
+                font-size: 1.8rem;
+            }
+            
+            .connection-status {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+                display: block;
+                text-align: center;
+            }
+            
+            .performance-stat {
+                display: block;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Connection Status -->
+    <div id="connectionStatus" class="connection-status status-loading">
+        <i class="fas fa-database"></i> <span id="statusText">Initializing DynamoDB...</span>
+    </div>
+
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header-section">
+                <h1><i class="fas fa-utensils"></i> Food & Drink Tracker</h1>
+                <p class="mb-2">Powered by AWS DynamoDB for lightning-fast performance</p>
+                <div class="dynamodb-badge">
+                    <i class="fas fa-database"></i> DynamoDB NoSQL Database
+                </div>
+            </div>
+            
+            <!-- AWS DynamoDB Configuration -->
+            <div class="config-section">
+                <h4><i class="fas fa-database"></i> DynamoDB Configuration</h4>
+                
+                <div class="dynamodb-info">
+                    <h6><i class="fas fa-info-circle"></i> DynamoDB Setup</h6>
+                    <p class="mb-2">This app uses Amazon DynamoDB for data storage with the following architecture:</p>
+                    <ul class="mb-0">
+                        <li><strong>Table:</strong> food-tracker-entries</li>
+                        <li><strong>Partition Key:</strong> userId (string)</li>
+                        <li><strong>Sort Key:</strong> timestamp (string)</li>
+                        <li><strong>Global Secondary Index:</strong> date-index for daily queries</li>
+                    </ul>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="apiEndpoint" class="form-label">API Gateway Endpoint</label>
+                        <input type="url" class="form-control" id="apiEndpoint" 
+                               placeholder="https://api.eu-west-1.amazonaws.com/prod"
+                               value="https://demo-api.amazonaws.com/prod">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="awsRegion" class="form-label">AWS Region</label>
+                        <select class="form-select" id="awsRegion">
+                            <option value="eu-west-1" selected>Europe (Ireland) - eu-west-1</option>
+                            <option value="eu-central-1">Europe (Frankfurt) - eu-central-1</option>
+                            <option value="us-east-1">US East (N. Virginia) - us-east-1</option>
+                            <option value="us-west-2">US West (Oregon) - us-west-2</option>
+                            <option value="ap-southeast-1">Asia Pacific (Singapore) - ap-southeast-1</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="tableName" class="form-label">DynamoDB Table Name</label>
+                        <input type="text" class="form-control" id="tableName" 
+                               value="food-tracker-entries" readonly>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="userId" class="form-label">User ID</label>
+                        <input type="text" class="form-control" id="userId" 
+                               placeholder="Enter your user ID" value="demo-user">
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-primary" id="testConnectionBtn">
+                        <i class="fas fa-plug"></i> Test Connection
+                    </button>
+                    <button type="button" class="btn btn-outline-success" id="syncDataBtn" disabled>
+                        <i class="fas fa-sync"></i> Sync Data
+                    </button>
+                    <button type="button" class="btn btn-outline-info" id="createTableBtn">
+                        <i class="fas fa-plus"></i> Create Table
+                    </button>
+                </div>
+                
+                <div class="performance-stats">
+                    <div class="performance-stat">
+                        <strong>Read Capacity:</strong> <span id="readCapacity">5 RCU</span>
+                    </div>
+                    <div class="performance-stat">
+                        <strong>Write Capacity:</strong> <span id="writeCapacity">5 WCU</span>
+                    </div>
+                    <div class="performance-stat">
+                        <strong>Avg Latency:</strong> <span id="avgLatency">< 10ms</span>
+                    </div>
+                    <div class="performance-stat">
+                        <strong>Items Count:</strong> <span id="itemsCount">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="stats-row">
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalEntries">0</div>
+                            <div class="stat-label">Total Entries</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="todayEntries">0</div>
+                            <div class="stat-label">Today's Entries</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="foodCount">0</div>
+                            <div class="stat-label">Foods</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="drinkCount">0</div>
+                            <div class="stat-label">Drinks</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Entry Form -->
+            <div class="entry-form">
+                <h3 class="mb-4"><i class="fas fa-plus-circle"></i> Add New Entry</h3>
+                <form id="entryForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="itemType" class="form-label">Type</label>
+                            <select class="form-select" id="itemType" required>
+                                <option value="">Select type...</option>
+                                <option value="food">Food</option>
+                                <option value="drink">Drink</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="itemName" class="form-label">Item Name</label>
+                            <input type="text" class="form-control" id="itemName" 
+                                   placeholder="e.g., Apple, Water, Coffee" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="quantity" class="form-label">Quantity/Portion</label>
+                            <input type="text" class="form-control" id="quantity" 
+                                   placeholder="e.g., 1 cup, 2 slices, 500ml">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="calories" class="form-label">Calories (optional)</label>
+                            <input type="number" class="form-control" id="calories" 
+                                   placeholder="Estimated calories">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason for Eating/Drinking</label>
+                        <select class="form-select" id="reason" required>
+                            <option value="">Select reason...</option>
+                            <option value="hunger">Hunger</option>
+                            <option value="thirst">Thirst</option>
+                            <option value="craving">Craving</option>
+                            <option value="boredom">Boredom</option>
+                            <option value="stress">Stress</option>
+                            <option value="social">Social/Company</option>
+                            <option value="habit">Habit/Routine</option>
+                            <option value="celebration">Celebration</option>
+                            <option value="medical">Medical/Health</option>
+                            <option value="scheduled">Scheduled Meal</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Additional Notes (optional)</label>
+                        <textarea class="form-control" id="notes" rows="3" 
+                                  placeholder="Any additional details about your consumption..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-save"></i> Add to DynamoDB
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Entries Section -->
+            <div class="entries-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3><i class="fas fa-list"></i> Your Entries</h3>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-info" id="exportBtn">
+                            <i class="fas fa-download"></i> Export to S3
+                        </button>
+                        <button class="btn btn-outline-warning" id="queryBtn">
+                            <i class="fas fa-search"></i> Query DynamoDB
+                        </button>
+                        <button class="btn btn-outline-danger" id="clearAllBtn">
+                            <i class="fas fa-trash"></i> Clear All
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <select class="form-select" id="filterType">
+                                <option value="">All Types</option>
+                                <option value="food">Food Only</option>
+                                <option value="drink">Drinks Only</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <select class="form-select" id="filterReason">
+                                <option value="">All Reasons</option>
+                                <option value="hunger">Hunger</option>
+                                <option value="thirst">Thirst</option>
+                                <option value="craving">Craving</option>
+                                <option value="boredom">Boredom</option>
+                                <option value="stress">Stress</option>
+                                <option value="social">Social</option>
+                                <option value="habit">Habit</option>
+                                <option value="celebration">Celebration</option>
+                                <option value="medical">Medical</option>
+                                <option value="scheduled">Scheduled</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <input type="date" class="form-control" id="filterDate">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <button class="btn btn-outline-secondary w-100" id="advancedQueryBtn">
+                                <i class="fas fa-filter"></i> Advanced Query
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="entriesContainer">
+                    <div class="no-entries">
+                        <i class="fas fa-database fa-3x mb-3"></i>
+                        <p>No entries yet. Start tracking your food and drink intake!</p>
+                        <small class="text-muted">Data will be stored in DynamoDB with automatic scaling and backup</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class DynamoDBFoodTracker {
+            constructor() {
+                this.entries = [];
+                this.isConnected = false;
+                this.apiEndpoint = 'https://demo-api.amazonaws.com/prod';
+                this.awsRegion = 'eu-west-1';
+                this.tableName = 'food-tracker-entries';
+                this.userId = 'demo-user';
+                this.performanceMetrics = {
+                    readLatency: [],
+                    writeLatency: [],
+                    lastSync: null
+                };
+                this.init();
+            }
+            
+            init() {
+                this.loadLocalEntries();
+                this.bindEvents();
+                this.updateStats();
+                this.renderEntries();
+                this.updateConnectionStatus('disconnected', 'Ready to Connect');
+                this.simulateConnection();
+            }
+            
+            bindEvents() {
+                document.getElementById('entryForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addEntry();
+                });
+                
+                document.getElementById('clearAllBtn').addEventListener('click', () => {
+                    this.clearAllEntries();
+                });
+                
+                document.getElementById('testConnectionBtn').addEventListener('click', () => {
+                    this.testConnection();
+                });
+                
+                document.getElementById('syncDataBtn').addEventListener('click', () => {
+                    this.syncData();
+                });
+                
+                document.getElementById('createTableBtn').addEventListener('click', () => {
+                    this.createDynamoDBTable();
+                });
+                
+                document.getElementById('exportBtn').addEventListener('click', () => {
+                    this.exportToS3();
+                });
+                
+                document.getElementById('queryBtn').addEventListener('click', () => {
+                    this.performAdvancedQuery();
+                });
+                
+                document.getElementById('advancedQueryBtn').addEventListener('click', () => {
+                    this.showAdvancedQueryModal();
+                });
+                
+                // Filter events
+                ['filterType', 'filterReason', 'filterDate'].forEach(id => {
+                    document.getElementById(id).addEventListener('change', () => {
+                        this.renderEntries();
+                    });
+                });
+                
+                // Configuration events
+                document.getElementById('apiEndpoint').addEventListener('change', (e) => {
+                    this.apiEndpoint = e.target.value;
+                });
+                
+                document.getElementById('awsRegion').addEventListener('change', (e) => {
+                    this.awsRegion = e.target.value;
+                });
+                
+                document.getElementById('userId').addEventListener('change', (e) => {
+                    this.userId = e.target.value;
+                });
+            }
+            
+            async simulateConnection() {
+                // Auto-connect for demo purposes
+                setTimeout(() => {
+                    this.testConnection();
+                }, 2000);
+            }
+            
+            async testConnection() {
+                this.updateConnectionStatus('loading', 'Testing DynamoDB Connection...');
+                
+                const endpoint = document.getElementById('apiEndpoint').value;
+                const userId = document.getElementById('userId').value;
+                
+                if (!endpoint || !userId) {
+                    this.showNotification('Please enter API endpoint and User ID', 'warning');
+                    this.updateConnectionStatus('disconnected', 'Configuration Required');
+                    return;
+                }
+                
+                try {
+                    const startTime = performance.now();
+                    
+                    // Simulate DynamoDB connection test
+                    const response = await this.makeDynamoDBCall('DescribeTable', {
+                        TableName: this.tableName
+                    });
+                    
+                    const endTime = performance.now();
+                    const latency = Math.round(endTime - startTime);
+                    
+                    if (response.ok) {
+                        this.isConnected = true;
+                        this.updateConnectionStatus('connected', 'Connected to DynamoDB');
+                        document.getElementById('syncDataBtn').disabled = false;
+                        this.showNotification(`Connected to DynamoDB! (${latency}ms)`, 'success');
+                        
+                        // Update performance metrics
+                        this.updatePerformanceMetrics();
+                        
+                        // Auto-sync existing data
+                        await this.syncData();
+                    } else {
+                        throw new Error('Connection failed');
+                    }
+                } catch (error) {
+                    console.error('DynamoDB connection test failed:', error);
+                    this.isConnected = false;
+                    this.updateConnectionStatus('disconnected', 'Connection Failed');
+                    document.getElementById('syncDataBtn').disabled = true;
+                    this.showNotification('Failed to connect to DynamoDB. Please check your configuration.', 'danger');
+                }
+            }
+            
+            async makeDynamoDBCall(operation, params) {
+                const url = `${this.apiEndpoint}/dynamodb`;
+                const requestBody = {
+                    operation: operation,
+                    tableName: this.tableName,
+                    region: this.awsRegion,
+                    ...params
+                };
+                
+                // Simulate realistic DynamoDB API responses
+                return new Promise((resolve) => {
+                    const latency = Math.random() * 50 + 10; // 10-60ms
+                    setTimeout(() => {
+                        resolve({
+                
